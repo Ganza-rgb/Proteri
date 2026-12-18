@@ -1,14 +1,18 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Unit } from "@/components/product/Unit";
-import { story } from "@/lib/content";
+import { Eyebrow } from "@/components/ui";
+import type { Dict } from "@/lib/i18n";
+
+const FX = ["sound", "light", "motion"] as const;
 
 /**
  * Sticky scroll story: the unit stays pinned while scrolling switches on
  * sound, then light, then motion.
  */
-export default function Story() {
+export default function Story({ t }: { t: Dict["story"] }) {
+  const story = t.phases.map((p, i) => ({ ...p, key: FX[i] }));
   const ref = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
 
@@ -39,10 +43,10 @@ export default function Story() {
   const key = story[phase].key;
 
   return (
-    <section ref={ref} id="story" className="story on-dark" aria-label="How Proteri protects your field">
+    <section ref={ref} id="story" className="story on-dark" aria-label={t.aria}>
       <div className="story__pin">
         <div className="story__text">
-          <p className="t-eyebrow story__eyebrow">How it protects</p>
+          <Eyebrow className="story__eyebrow">{t.eyebrow}</Eyebrow>
           {story.map((s, i) => (
             <div key={s.key} className="story__phase" data-on={i === phase || undefined}>
               <h2>{s.title}</h2>

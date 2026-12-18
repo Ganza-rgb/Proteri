@@ -1,6 +1,8 @@
-import type { CSSProperties } from "react";
-import { Chevron, Sunburst, Words } from "@/components/ui";
+﻿import type { CSSProperties } from "react";
+import Link from "next/link";
+import { Chevron, Eyebrow, Sunburst, Words } from "@/components/ui";
 import { Unit } from "@/components/product/Unit";
+import { href, type Dict, type Locale } from "@/lib/i18n";
 
 // [flight x, flight y, delay] for each bird leaving the field
 const birds: [number, number, number][] = [
@@ -18,33 +20,33 @@ const Bird = () => (
   </svg>
 );
 
-export default function Hero() {
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+
+export default function Hero({ locale, t }: { locale: Locale; t: Dict["hero"] }) {
   return (
     <section className="hero" id="top">
       <div className="hero__copy">
-        <p className="t-eyebrow" data-reveal style={{ "--d": "0ms" } as CSSProperties}>
-          <Sunburst /> Proteri
+        <Eyebrow>Proteri</Eyebrow>
+        <Words as="h1" className="t-hero" text={t.title} start={120} />
+        <p className="t-lead" data-reveal style={d(600)}>
+          {t.lead}
         </p>
-        <Words as="h1" className="t-hero" text={"Guards your rice.\nPowered by the sun."} start={120} />
-        <p className="t-lead" data-reveal style={{ "--d": "600ms" } as CSSProperties}>
-          Automated, non-lethal bird protection for rice farmers.
-        </p>
-        <div className="hero__ctas" data-reveal style={{ "--d": "750ms" } as CSSProperties}>
-          <a className="btn" href="#contact">
-            Book a free visit
-          </a>
+        <div className="hero__ctas" data-reveal style={d(750)}>
+          <Link className="btn" href={href(locale, "/ikibaya")}>
+            {t.cta}
+          </Link>
           <a className="link" href="#story">
-            See how it works <Chevron />
+            {t.more} <Chevron />
           </a>
         </div>
       </div>
 
-      <div className="hero__stage" data-reveal="scale" style={{ "--d": "300ms" } as CSSProperties}>
+      <div className="hero__stage" data-reveal="scale" style={d(300)}>
         <div className="hero__aura" />
         <Sunburst className="hero__halo" />
         <div className="birds" aria-hidden="true">
-          {birds.map(([x, y, d], i) => (
-            <span key={i} className="bird" style={{ "--fx": `${x}px`, "--fy": `${y}px`, "--delay": `${d}s` } as CSSProperties}>
+          {birds.map(([x, y, delay], i) => (
+            <span key={i} className="bird" style={{ "--fx": `${x}px`, "--fy": `${y}px`, "--delay": `${delay}s` } as CSSProperties}>
               <Bird />
             </span>
           ))}
