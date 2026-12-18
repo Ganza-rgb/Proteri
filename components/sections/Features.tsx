@@ -1,5 +1,6 @@
-import type { CSSProperties } from "react";
+﻿import type { CSSProperties } from "react";
 import { Petals, Words } from "@/components/ui";
+import type { Dict } from "@/lib/i18n";
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
@@ -32,26 +33,26 @@ const blips: [string, string, string][] = [
   ["38%", "74%", "2s"],
 ];
 
-export default function Features() {
+export default function Features({ t }: { t: Dict["features"] }) {
   return (
     <section id="features" className="section on-grey">
       <div className="wrap">
         <div className="center">
-          <Words text={"Built to just work."} className="t-h2" />
+          <Words text={t.title} className="t-h2" />
         </div>
 
         <div className="bento">
           <article className="tile tile--wide tile--dark" data-reveal style={d(0)}>
-            <h3>Solar powered.</h3>
-            <p>No cables. No fuel. No bills.</p>
+            <h3>{t.solar.t}</h3>
+            <p>{t.solar.p}</p>
             <div className="tile__art">
               <SunArt />
             </div>
           </article>
 
           <article className="tile tile--third" data-reveal style={d(100)}>
-            <h3>Non-lethal.</h3>
-            <p>Scares birds. Never harms them.</p>
+            <h3>{t.safe.t}</h3>
+            <p>{t.safe.p}</p>
             <div className="tile__art">
               <div className="calm" aria-hidden="true">
                 <svg viewBox="0 0 40 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
@@ -62,20 +63,20 @@ export default function Features() {
           </article>
 
           <article className="tile tile--third" data-reveal style={d(0)}>
-            <h3>Smart sensor.</h3>
-            <p>Wakes up when birds arrive.</p>
+            <h3>{t.sensor.t}</h3>
+            <p>{t.sensor.p}</p>
             <div className="tile__art">
               <div className="radar" aria-hidden="true">
-                {blips.map(([l, t, delay]) => (
-                  <i key={l} style={{ left: l, top: t, animationDelay: delay }} />
+                {blips.map(([left, top, delay]) => (
+                  <i key={left} style={{ left, top, animationDelay: delay }} />
                 ))}
               </div>
             </div>
           </article>
 
           <article className="tile tile--third" data-reveal style={d(100)}>
-            <h3>Always changing.</h3>
-            <p>Birds never get used to it.</p>
+            <h3>{t.change.t}</h3>
+            <p>{t.change.p}</p>
             <div className="tile__art">
               <div className="eq" aria-hidden="true">
                 {[0.1, 0.5, 0.2, 0.7, 0.35, 0.9, 0.15, 0.6, 0.3].map((x, i) => (
@@ -86,8 +87,8 @@ export default function Features() {
           </article>
 
           <article className="tile tile--third" data-reveal style={d(200)}>
-            <h3>Set and forget.</h3>
-            <p>We install, check and repair.</p>
+            <h3>{t.forget.t}</h3>
+            <p>{t.forget.p}</p>
             <div className="tile__art">
               <div className="toggle" aria-hidden="true" />
             </div>

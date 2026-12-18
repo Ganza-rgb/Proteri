@@ -1,78 +1,82 @@
 "use client";
 
 import { useState, type CSSProperties, type FormEvent } from "react";
-import { Field, Words } from "@/components/ui";
+import Link from "next/link";
+import { Chevron, Words } from "@/components/ui";
 import { site } from "@/lib/site";
-import { sendLead, validateLead, type Channel, type Lead } from "@/lib/lead";
+import { isPhone, sendLead } from "@/lib/lead";
+import { href, type Dict, type Locale } from "@/lib/i18n";
 
-const empty: Lead = { name: "", phone: "", type: "Rice farmer", location: "", message: "" };
+/** One-field "call me back" bar. */
+export default function Contact({ locale, t, c }: { locale: Locale; t: Dict["cta"]; c: Dict["contact"] }) {
+  const [phone, setPhone] = useState("");
+  const [state, setState] = useState<"idle" | "error" | "sent">("idle");
 
-export default function Contact() {
-  const [lead, setLead] = useState<Lead>(empty);
-  const [errors, setErrors] = useState<ReturnType<typeof validateLead>>({});
-  const [status, setStatus] = useState("");
-
-  const bind = (k: keyof Lead) => ({
-    value: lead[k],
-    onChange: (e: { target: { value: string } }) => {
-      setLead((l) => ({ ...l, [k]: e.target.value }));
-      if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
-    },
-  });
-
-  function send(channel: Channel) {
-    const found = validateLead(lead);
-    setErrors(found);
-    if (Object.keys(found).length) return setStatus("");
-    sendLead(lead, channel);
-    setStatus(channel === "email" ? "Opening your email app…" : "Opening WhatsApp…");
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!isPhone(phone)) return setState("error");
+    sendLead(`${t.message} ${phone}`, "whatsapp");
+    setState("sent");
   }
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    send("whatsapp");
-  };
-
-  const pills = [
-    { label: "Call", value: site.phoneDisplay, href: `tel:${site.phoneIntl}` },
-    { label: "WhatsApp", value: site.phoneDisplay, href: `https://wa.me/${site.whatsapp}` },
-    { label: "Email", value: site.email, href: `mailto:${site.email}` },
+  const links = [
+    { label: c.call, href: `tel:${site.phoneIntl}` },
+    { label: c.whatsapp, href: `https://wa.me/${site.whatsapp}`, ext: true },
+    { label: c.email, href: `mailto:${site.email}` },
   ];
 
   return (
-    <section id="contact" className="section on-dark contact">
-      <div className="contact__glow" aria-hidden="true" />
-      <div className="wrap">
-        <Words text={"Protect your\nnext harvest."} className="t-h2" />
+    <section id="contact" className="section on-dark callme">
+      <div className="callme__glow" aria-hidden="true" />
+      <div className="wrap center">
+        <Words text={t.title} className="t-h2" />
         <p className="t-lead" data-reveal style={{ "--d": "200ms", marginTop: 20 } as CSSProperties}>
-          Free site visit. No commitment.
+          {t.lead}
         </p>
 
-        <div className="contact__pills" data-reveal style={{ "--d": "300ms" } as CSSProperties}>
-          {pills.map((p) => (
-            <a key={p.label} href={p.href} {...(p.label === "WhatsApp" ? { target: "_blank", rel: "noopener" } : {})}>
-              <small>{p.label}</small>
-              <b>{p.value}</b>
+        <form className="callme__bar" data-state={state} onSubmit={submit} noValidate data-reveal="scale" style={{ "--d": "320ms" } as CSSProperties}>
+          <span className="callme__cc" aria-hidden="true">+250</span>
+          <label htmlFor="callme-phone" className="sr-only">
+            {t.phone}
+          </label>
+          <input
+            id="callme-phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder={t.phone}
+            value={phone}
+            onChange={(e) => {
+              setPhone(e.target.value);
+              if (state !== "idle") setState("idle");
+            }}
+            aria-invalid={state === "error" || undefined}
+            aria-describedby="callme-status"
+          />
+          <button type="submit" className="callme__go" aria-label={t.submit}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path className="callme__arrow" d="M5 12h14M13 6l6 6-6 6" />
+              <path className="callme__check" d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </button>
+        </form>
+        <p id="callme-status" className="callme__status" role="status">
+          {state === "error" ? t.invalid : state === "sent" ? t.opening : " "}
+        </p>
+
+        <div className="callme__links" data-reveal style={{ "--d": "420ms" } as CSSProperties}>
+          {links.map((l) => (
+            <a key={l.label} href={l.href} {...(l.ext ? { target: "_blank", rel: "noopener" } : {})}>
+              {l.label}
             </a>
           ))}
         </div>
 
-        <form className="form" onSubmit={submit} noValidate data-reveal style={{ "--d": "400ms" } as CSSProperties}>
-          <Field id="f-name" label="Your name" autoComplete="name" error={errors.name} {...bind("name")} />
-          <Field id="f-phone" label="Phone number" type="tel" autoComplete="tel" error={errors.phone} {...bind("phone")} />
-          <Field id="f-where" label="Where is your plot?" {...bind("location")} />
-          <div className="form__actions">
-            <button type="submit" className="btn">
-              Send on WhatsApp
-            </button>
-            <button type="button" className="form__alt" onClick={() => send("email")}>
-              or send by email
-            </button>
-          </div>
-          <p className="form__status" role="status">
-            {status}
-          </p>
-        </form>
+        <p data-reveal style={{ "--d": "500ms", marginTop: 28 } as CSSProperties}>
+          <Link className="link" href={href(locale, "/ikibaya")}>
+            {t.join} <Chevron />
+          </Link>
+        </p>
       </div>
     </section>
   );

@@ -26,7 +26,7 @@
   --sun-grad: linear-gradient(100deg, #ff5a00 0%, #ff8a00 45%, #ffb800 100%);
 
   /* Type */
-  --font: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Inter, Roboto, Arial, sans-serif;
   --t-hero: clamp(48px, 8.4vw, 112px);
   --t-h2: clamp(36px, 5.4vw, 72px);
   --t-h3: clamp(22px, 2.2vw, 28px);
@@ -66,7 +66,9 @@ button { font: inherit; color: inherit; }
 .t-h2 { font-size: var(--t-h2); line-height: 1.04; }
 .t-h3 { font-size: var(--t-h3); line-height: 1.15; letter-spacing: -0.025em; }
 .t-lead { font-size: var(--t-lead); line-height: 1.4; color: var(--mute); font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
-.t-eyebrow { font-size: clamp(17px, 1.4vw, 21px); font-weight: 600; color: var(--sun); letter-spacing: -0.015em; }
+/* Eyebrow: sunburst + short label, above every page/section title (components/ui/Eyebrow.tsx) */
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; font-size: clamp(17px, 1.4vw, 21px); font-weight: 600; letter-spacing: -0.015em; color: inherit; }
+.eyebrow svg { width: 1.1em; height: 1.1em; flex: none; }
 .t-grad { background: var(--sun-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* ---------- Layout ---------- */
@@ -78,8 +80,58 @@ button { font: inherit; color: inherit; }
 .on-dark { background: var(--bg-dark); color: #f5f5f7; --mute: #86868b; --line: #2c2c2e; }
 
 /* ---------- Brand ---------- */
-.logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.04em; font-size: 15px; }
-.logo svg { width: 22px; height: 22px; }
+/* Wordmark type: wide, heavy, squared, as in proteri-logo.png. */
+.logo { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-brand), var(--font); font-weight: 800; font-stretch: 125%; font-variation-settings: "wdth" 125; letter-spacing: 0.03em; font-size: 15px; }
+.logo svg { width: 22px; height: 22px; transition: transform .8s var(--ease); }
+.logo:hover svg { transform: rotate(45deg); }
+
+/* Bloom: petals grow out from the centre one by one. Used by the nav logo and the About page mark. */
+.bloom path { transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes petal-in { from { transform: scale(0); opacity: 0; } }
+@keyframes mark-in { from { transform: rotate(-120deg) scale(.6); } }
+
+/* Nav intro — CSS animations only run when the element mounts, so this plays on a refresh,
+   not when moving between pages (the nav lives in the layout and stays mounted). */
+.nav .logo .bloom { animation: mark-in 1.1s var(--ease) backwards; }
+.nav .logo .bloom path { animation: petal-in .6s var(--ease) backwards; animation-delay: calc(var(--i) * 55ms); }
+
+/* Name morph: "PROTÉGER LE RIZ" -> PROTERI. Two stacked layers; only transform, opacity
+   and a light blur animate, so it stays smooth. Played by [data-in] (see NameMorph.tsx). */
+.morph { display: grid; position: relative; white-space: nowrap; font-family: var(--font-brand), var(--font); color: var(--ink); }
+.morph > span { grid-area: 1 / 1; display: inline-flex; }
+.morph span span { display: inline-block; white-space: pre; }
+.morph__from { color: #aeaeb2; font-variation-settings: "wght" 250, "wdth" 80; letter-spacing: .12em; }
+.morph__from .drop { transition: opacity .7s var(--ease) calc(.8s + var(--i) * 45ms), filter .7s var(--ease) calc(.8s + var(--i) * 45ms); }
+.morph__from .keep { transition: transform 1.1s cubic-bezier(.65, 0, .35, 1) calc(.9s + var(--i) * 40ms), opacity .5s ease 2s; }
+.morph[data-in] .morph__from .drop { opacity: 0; filter: blur(8px); }
+.morph[data-in] .morph__from .keep { transform: translateX(var(--x, 0)); opacity: 0; }
+.morph__to { font-variation-settings: "wght" 800, "wdth" 125; letter-spacing: .01em; opacity: 0; transition: opacity .6s ease 1.95s; }
+.morph[data-in] .morph__to { opacity: 1; }
+
+/* In the navbar the wordmark sets the logo's width; the sentence starts at the P and
+   briefly runs past it to the right, so the nav links never shift. */
+.logo__morph { justify-items: start; }
+.logo__morph .morph__from { position: absolute; left: 0; top: 0; letter-spacing: .06em; }
+.logo__word { line-height: 1.5; }
+
+/* Small screens: only the sunburst blooms; the wordmark shows PROTERI straight away. */
+@media (max-width: 1023px) {
+  .logo__morph .morph__from { display: none; }
+  .logo__morph .morph__to { opacity: 1; transition: none; }
+}
+
+/* Eyebrow labels bloom as they scroll into view, then turn a little on hover. */
+.motion-ready .eyebrow[data-in] .bloom { animation: mark-in 1.1s var(--ease) var(--d, 0ms) backwards; }
+.motion-ready .eyebrow[data-in] .bloom path { animation: petal-in .6s var(--ease) backwards; animation-delay: calc(var(--d, 0ms) + 120ms + var(--i) * 55ms); }
+.eyebrow .bloom { transition: transform .8s var(--ease); }
+.eyebrow:hover .bloom { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bloom, .bloom path { animation: none !important; }
+  .morph, .morph * { transition: none !important; }
+  .eyebrow:hover .bloom { transform: none; }
+  .logo:hover svg { transform: none; }
+}
 
 /* ---------- Buttons ---------- */
 .btn {

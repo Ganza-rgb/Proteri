@@ -1,13 +1,12 @@
 import { Sunburst } from "@/components/ui";
-import { marquee } from "@/lib/content";
 
-export default function Marquee() {
+export default function Marquee({ items }: { items: string[] }) {
   // rendered twice so the loop is seamless
-  const items = [...marquee, ...marquee];
+  const loop = [...items, ...items];
   return (
-    <div className="marquee" role="img" aria-label={marquee.join(", ")}>
+    <div className="marquee" role="img" aria-label={items.join(", ")}>
       <div className="marquee__track" aria-hidden="true">
-        {items.map((m, i) => (
+        {loop.map((m, i) => (
           <span key={i}>
             {m}
             <Sunburst />

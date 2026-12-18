@@ -1,24 +1,25 @@
 import type { CSSProperties } from "react";
-import { Sunburst, Words } from "@/components/ui";
-import { compare } from "@/lib/content";
+import Link from "next/link";
+import { Chevron, Sunburst, Words } from "@/components/ui";
+import { href, type Dict, type Locale } from "@/lib/i18n";
 
-export default function Value() {
+export default function Value({ locale, t }: { locale: Locale; t: Dict["value"] }) {
   return (
     <section id="value" className="section center">
       <div className="wrap">
-        <Words text={"Cheaper than a guard.\nBetter, too."} className="t-h2" />
+        <Words text={t.title} className="t-h2" />
         <p className="t-lead" data-reveal style={{ "--d": "200ms", marginTop: 20 } as CSSProperties}>
-          One monthly fee. Installation and upkeep included.
+          {t.lead}
         </p>
 
         <div className="versus">
           <div className="versus__col versus__col--them" data-reveal="left">
-            <h3>Human guard</h3>
+            <h3>{t.guard}</h3>
             <ul>
-              {compare.map((c) => (
-                <li key={c.guard}>
+              {t.rows.map((r) => (
+                <li key={r.guard}>
                   <b aria-hidden="true">–</b>
-                  {c.guard}
+                  {r.guard}
                 </li>
               ))}
             </ul>
@@ -28,15 +29,21 @@ export default function Value() {
               <Sunburst /> Proteri
             </h3>
             <ul>
-              {compare.map((c) => (
-                <li key={c.proteri}>
+              {t.rows.map((r) => (
+                <li key={r.proteri}>
                   <b aria-hidden="true">✓</b>
-                  {c.proteri}
+                  {r.proteri}
                 </li>
               ))}
             </ul>
           </div>
         </div>
+
+        <p data-reveal style={{ marginTop: 32 }}>
+          <Link className="link" href={href(locale, "/pricing")}>
+            {t.cta} <Chevron />
+          </Link>
+        </p>
       </div>
     </section>
   );
